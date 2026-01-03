@@ -1,0 +1,19 @@
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets (if any get accidentally created here)
+*.key
+*.pem
+secrets/
+
+# Temporary files
+*.tmp
+*.bak

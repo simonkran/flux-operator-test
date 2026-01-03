@@ -1,0 +1,10 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cluster-config
+  namespace: flux-system
+data:
+  environment: "production"
+  clusterName: "production-cluster"
+  region: "eu-central-1"

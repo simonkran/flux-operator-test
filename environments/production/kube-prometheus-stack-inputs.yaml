@@ -1,0 +1,27 @@
+---
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSetInputProvider
+metadata:
+  name: kube-prometheus-stack-production
+  namespace: flux-system
+  labels:
+    app: kube-prometheus-stack
+    environment: production
+spec:
+  type: Static
+  defaultValues:
+    namespace: monitoring
+    version: "56.0.0"
+    prometheusReplicas: "3"
+    grafanaReplicas: "2"
+    alertmanagerReplicas: "3"
+    retention: "30d"
+    storageSize: "100Gi"
+    ingressClassName: "nginx"
+    prometheusIngressEnabled: "true"
+    prometheusHost: "prometheus.example.com"
+    grafanaIngressEnabled: "true"
+    grafanaHost: "grafana.example.com"
+    grafanaAdminPassword: "CHANGE-THIS-PASSWORD"
+    alertmanagerIngressEnabled: "true"
+    alertmanagerHost: "alertmanager.example.com"

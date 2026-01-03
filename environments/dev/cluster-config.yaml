@@ -1,0 +1,10 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cluster-config
+  namespace: flux-system
+data:
+  environment: "dev"
+  clusterName: "dev-cluster"
+  region: "us-east-1"

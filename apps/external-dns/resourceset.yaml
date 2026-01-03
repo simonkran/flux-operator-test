@@ -1,0 +1,62 @@
+---
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: external-dns
+  namespace: flux-system
+spec:
+  inputsFrom:
+    - matchLabels:
+        app: external-dns
+  resources:
+    - apiVersion: source.toolkit.fluxcd.io/v1
+      kind: HelmRepository
+      metadata:
+        name: external-dns
+        namespace: << inputs.namespace >>
+      spec:
+        interval: 1h
+        url: https://kubernetes-sigs.github.io/external-dns/
+
+    - apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: << inputs.namespace >>
+
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: external-dns
+        namespace: << inputs.namespace >>
+      spec:
+        interval: 30m
+        chart:
+          spec:
+            chart: external-dns
+            version: << inputs.version >>
+            sourceRef:
+              kind: HelmRepository
+              name: external-dns
+              namespace: << inputs.namespace >>
+        install:
+          createNamespace: false
+          remediation:
+            retries: 3
+        upgrade:
+          remediation:
+            retries: 3
+        values:
+          provider: << inputs.provider >>
+          domainFilters:
+            - << inputs.domainFilter >>
+          policy: << inputs.policy >>
+          txtOwnerId: << inputs.clusterId >>
+          sources:
+            - service
+            - ingress
+          interval: << inputs.interval >>
+        postBuild:
+          substituteFrom:
+            - kind: ConfigMap
+              name: cluster-config
+              optional: true

@@ -1,0 +1,19 @@
+---
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSetInputProvider
+metadata:
+  name: external-dns-production
+  namespace: flux-system
+  labels:
+    app: external-dns
+    environment: production
+spec:
+  type: Static
+  defaultValues:
+    namespace: external-dns
+    version: "1.14.0"
+    provider: "aws"
+    domainFilter: "example.com"
+    policy: "sync"
+    clusterId: "production-cluster"
+    interval: "5m"

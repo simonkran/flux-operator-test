@@ -1,0 +1,97 @@
+---
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: kube-prometheus-stack
+  namespace: flux-system
+spec:
+  inputsFrom:
+    - matchLabels:
+        app: kube-prometheus-stack
+  resources:
+    - apiVersion: source.toolkit.fluxcd.io/v1
+      kind: HelmRepository
+      metadata:
+        name: prometheus-community
+        namespace: << inputs.namespace >>
+      spec:
+        interval: 1h
+        url: https://prometheus-community.github.io/helm-charts
+
+    - apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: << inputs.namespace >>
+
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: kube-prometheus-stack
+        namespace: << inputs.namespace >>
+      spec:
+        interval: 30m
+        chart:
+          spec:
+            chart: kube-prometheus-stack
+            version: << inputs.version >>
+            sourceRef:
+              kind: HelmRepository
+              name: prometheus-community
+              namespace: << inputs.namespace >>
+        install:
+          createNamespace: false
+          remediation:
+            retries: 3
+        upgrade:
+          remediation:
+            retries: 3
+        values:
+          prometheus:
+            prometheusSpec:
+              replicas: << inputs.prometheusReplicas | int >>
+              retention: << inputs.retention >>
+              storageSpec:
+                volumeClaimTemplate:
+                  spec:
+                    accessModes: ["ReadWriteOnce"]
+                    resources:
+                      requests:
+                        storage: << inputs.storageSize >>
+            ingress:
+              enabled: << inputs.prometheusIngressEnabled >>
+              ingressClassName: << inputs.ingressClassName >>
+              hosts:
+                - << inputs.prometheusHost >>
+              tls:
+                - secretName: prometheus-tls
+                  hosts:
+                    - << inputs.prometheusHost >>
+          grafana:
+            replicas: << inputs.grafanaReplicas | int >>
+            adminPassword: << inputs.grafanaAdminPassword >>
+            ingress:
+              enabled: << inputs.grafanaIngressEnabled >>
+              ingressClassName: << inputs.ingressClassName >>
+              hosts:
+                - << inputs.grafanaHost >>
+              tls:
+                - secretName: grafana-tls
+                  hosts:
+                    - << inputs.grafanaHost >>
+          alertmanager:
+            alertmanagerSpec:
+              replicas: << inputs.alertmanagerReplicas | int >>
+            ingress:
+              enabled: << inputs.alertmanagerIngressEnabled >>
+              ingressClassName: << inputs.ingressClassName >>
+              hosts:
+                - << inputs.alertmanagerHost >>
+              tls:
+                - secretName: alertmanager-tls
+                  hosts:
+                    - << inputs.alertmanagerHost >>
+        postBuild:
+          substituteFrom:
+            - kind: ConfigMap
+              name: cluster-config
+              optional: true

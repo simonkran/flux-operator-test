@@ -1,0 +1,18 @@
+---
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSetInputProvider
+metadata:
+  name: cert-manager-production
+  namespace: flux-system
+  labels:
+    app: cert-manager
+    environment: production
+spec:
+  type: Static
+  defaultValues:
+    namespace: cert-manager
+    version: "v1.14.0"
+    installCRDs: "true"
+    replicaCount: "3"
+    cpu: "500m"
+    memory: "512Mi"

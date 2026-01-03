@@ -1,0 +1,10 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cluster-config
+  namespace: flux-system
+data:
+  environment: "staging"
+  clusterName: "staging-cluster"
+  region: "us-west-2"
