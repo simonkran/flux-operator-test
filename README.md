@@ -27,6 +27,16 @@ kubectl apply -k bootstrap/dev/    # or staging, or production
 
 See [BOOTSTRAP.md](BOOTSTRAP.md) for detailed instructions.
 
+### Validate Before Deploying
+
+Test your configuration before deploying:
+
+```bash
+python3 scripts/validate.py
+```
+
+This validates YAML syntax, kustomizations, label selectors, and template variables. See [TESTING.md](TESTING.md) for details.
+
 ## Repository Structure
 
 ```
@@ -57,7 +67,10 @@ See [BOOTSTRAP.md](BOOTSTRAP.md) for detailed instructions.
 │   │   └── ...
 │   └── production/
 │       └── ...
+├── scripts/
+│   └── validate.py                   # Automated validation script
 ├── BOOTSTRAP.md                      # Detailed bootstrap guide
+├── TESTING.md                        # Testing and validation guide
 └── README.md
 ```
 

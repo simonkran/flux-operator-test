@@ -17,3 +17,7 @@ secrets/
 # Temporary files
 *.tmp
 *.bak
+
+# Testing tools (downloaded during validation)
+kubectl
+stable.txt
