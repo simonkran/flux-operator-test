@@ -2,33 +2,62 @@
 
 This repository contains a multi-environment GitOps configuration using Flux Operator with ResourceSets and static ResourceSetProviders.
 
+## Quick Start
+
+**🚀 New to this repository? Start with the [Bootstrap Guide](BOOTSTRAP.md)** for complete setup instructions.
+
+### TL;DR - Bootstrap in 3 Steps
+
+```bash
+# 1. Install Flux Operator
+helm repo add flux-operator https://controlplaneio-fluxcd.github.io/charts
+helm upgrade -i flux-operator flux-operator/flux-operator \
+  --namespace flux-operator-system --create-namespace
+
+# 2. Create Git secret (for private repos)
+kubectl create namespace flux-system
+kubectl create secret generic flux-system \
+  --namespace=flux-system \
+  --from-literal=username=git \
+  --from-literal=password=<YOUR_GITHUB_TOKEN>
+
+# 3. Bootstrap your environment
+kubectl apply -k bootstrap/dev/    # or staging, or production
+```
+
+See [BOOTSTRAP.md](BOOTSTRAP.md) for detailed instructions.
+
 ## Repository Structure
 
 ```
 .
+├── bootstrap/
+│   ├── dev/
+│   │   ├── fluxinstance.yaml        # FluxInstance for dev cluster
+│   │   ├── kustomization.yaml       # Bootstrap kustomization
+│   │   └── namespace.yaml
+│   ├── staging/
+│   │   └── ...                      # FluxInstance for staging cluster
+│   └── production/
+│       └── ...                      # FluxInstance for production cluster
 ├── apps/
 │   ├── cert-manager/
-│   │   └── resourceset.yaml          # ResourceSet definition for cert-manager
+│   │   └── resourceset.yaml         # ResourceSet definition for cert-manager
 │   ├── external-dns/
-│   │   └── resourceset.yaml          # ResourceSet definition for external-dns
+│   │   └── resourceset.yaml         # ResourceSet definition for external-dns
 │   └── kube-prometheus-stack/
-│       └── resourceset.yaml          # ResourceSet definition for kube-prometheus-stack
+│       └── resourceset.yaml         # ResourceSet definition for kube-prometheus-stack
 ├── environments/
 │   ├── dev/
 │   │   ├── cert-manager-inputs.yaml
 │   │   ├── external-dns-inputs.yaml
 │   │   ├── kube-prometheus-stack-inputs.yaml
-│   │   └── cluster-config.yaml       # ConfigMap for post-build substitution
+│   │   └── cluster-config.yaml      # ConfigMap for post-build substitution
 │   ├── staging/
-│   │   ├── cert-manager-inputs.yaml
-│   │   ├── external-dns-inputs.yaml
-│   │   ├── kube-prometheus-stack-inputs.yaml
-│   │   └── cluster-config.yaml
+│   │   └── ...
 │   └── production/
-│       ├── cert-manager-inputs.yaml
-│       ├── external-dns-inputs.yaml
-│       ├── kube-prometheus-stack-inputs.yaml
-│       └── cluster-config.yaml
+│       └── ...
+├── BOOTSTRAP.md                      # Detailed bootstrap guide
 └── README.md
 ```
 
@@ -56,46 +85,32 @@ Each environment includes a `cluster-config.yaml` ConfigMap that can be used for
 ## Prerequisites
 
 1. Kubernetes cluster(s) (one per environment or multi-cluster setup)
-2. Flux Operator installed on the cluster(s)
-3. kubectl configured with access to your cluster(s)
+2. kubectl configured with access to your cluster(s)
+3. GitHub Personal Access Token (for private repos) or GitHub App credentials
 
 ## Installation
 
-### 1. Install Flux Operator
+For complete installation and bootstrap instructions, see **[BOOTSTRAP.md](BOOTSTRAP.md)**.
 
-Follow the official Flux Operator installation guide:
-https://fluxoperator.dev/docs/getting-started/
+The bootstrap process will:
+1. Install Flux Operator via Helm
+2. Create Git authentication secrets
+3. Apply the FluxInstance resource for your environment
+4. Automatically sync and deploy all applications from this repository
 
-```bash
-# Example installation (check official docs for latest method)
-kubectl apply -f https://github.com/controlplaneio-fluxcd/flux-operator/releases/latest/download/install.yaml
-```
+### Manual Installation (Alternative)
 
-### 2. Deploy Application ResourceSets
-
-Apply the ResourceSet definitions to your cluster:
+If you prefer manual installation without FluxInstance, you can apply resources directly:
 
 ```bash
 # Apply all ResourceSet definitions
-kubectl apply -f apps/cert-manager/resourceset.yaml
-kubectl apply -f apps/external-dns/resourceset.yaml
-kubectl apply -f apps/kube-prometheus-stack/resourceset.yaml
+kubectl apply -k apps/
+
+# Apply environment-specific configurations
+kubectl apply -k environments/dev/     # or staging, or production
 ```
 
-### 3. Deploy Environment Configuration
-
-Choose the environment you want to deploy (dev, staging, or production):
-
-```bash
-# For dev environment
-kubectl apply -f environments/dev/
-
-# For staging environment
-kubectl apply -f environments/staging/
-
-# For production environment
-kubectl apply -f environments/production/
-```
+**Note:** The FluxInstance bootstrap method (recommended) provides automatic GitOps sync, while manual installation requires you to apply updates manually.
 
 ## Customization
 
